@@ -378,7 +378,7 @@ html body .stApp [data-testid="stMultiSelect"] [data-baseweb="tag"] *{
 
 st.set_page_config(
     page_title="FraudSense",
-    page_icon="⚡",
+    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="auto",
 )
@@ -516,7 +516,7 @@ def pr_curve() -> pd.DataFrame:
 # ---------------- Fixed top bar + theme icon ----------------
 st.markdown(
     '<div class="topbar">'
-    '<div class="fs-brand" title="Go to Overview"><span class="logo">⚡</span>'
+    '<div class="fs-brand" title="Go to Overview"><span class="logo">🛡️</span>'
     '<span class="name">FraudSense</span></div>'
     '<span class="fs-tag">Transaction Fraud Detection &amp; Risk Telemetry</span>'
     "</div>",
