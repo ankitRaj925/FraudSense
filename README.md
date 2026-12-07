@@ -218,22 +218,34 @@ Evaluated on a stratified held-out test set of **41,643** transactions (166,570 
 ## 🧰 Technology Stack
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,pandas,numpy,sklearn,sqlite,jupyter&theme=dark" alt="Python, Pandas, NumPy, Scikit-Learn, SQLite, Jupyter" />
+  <img src="https://skillicons.dev/icons?i=python&theme=dark" width="48" height="48" alt="Python" />
+  <img src="https://skillicons.dev/icons?i=scikitlearn&theme=dark" width="48" height="48" alt="Scikit-Learn" />
+  <img src="https://skillicons.dev/icons?i=sqlite&theme=dark" width="48" height="48" alt="SQLite" />
+  <img src="https://cdn.simpleicons.org/pandas/8B75FF" width="48" height="48" alt="Pandas" />
+  <img src="https://cdn.simpleicons.org/numpy/4DABCF" width="48" height="48" alt="NumPy" />
 </p>
 <p align="center">
+  <img src="https://cdn.simpleicons.org/plotly/636EFA" width="48" height="48" alt="Plotly" />
   <img src="https://cdn.simpleicons.org/streamlit/FF4B4B" width="48" height="48" alt="Streamlit" />
-  <img src="https://cdn.simpleicons.org/plotly/3F4F75" width="48" height="48" alt="Plotly" />
+  <img src="https://cdn.simpleicons.org/jupyter/F37626" width="48" height="48" alt="Jupyter" />
+  <img src="https://skillicons.dev/icons?i=git&theme=dark" width="48" height="48" alt="Git" />
+  <img src="https://skillicons.dev/icons?i=github&theme=dark" width="48" height="48" alt="GitHub" />
 </p>
+
+<details>
+<summary><strong>Technology details</strong></summary>
 
 | Area | Technology | Role |
 |---|---|---|
-| Core language | Python | Data pipeline, feature engineering, modeling, and UI |
+| Core language | Python 3.11+ | Data pipeline, feature engineering, modeling, and UI |
 | Data manipulation | Pandas, NumPy | Tabular transformations, stratified sampling, and threshold metrics |
 | Machine learning | Scikit-Learn, Joblib | Isolation Forest, Random Forest, evaluation, and model serialization |
 | Database & SQL | SQLite 3 | Local analytical storage (`transactions` and `scored_transactions`) |
 | Visualization | Plotly Express, Matplotlib | Interactive telemetry charts and static feature-importance plots |
 | Web interface | Streamlit | Multi-tab risk dashboard with custom CSS theming |
-| Exploration | Jupyter Notebook | Initial exploratory data analysis (`notebooks/01_eda.ipynb`) |
+| Exploration & VCS | Jupyter Notebook, Git, GitHub | Exploratory data analysis and version control |
+
+</details>
 
 ---
 
