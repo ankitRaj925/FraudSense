@@ -7,7 +7,7 @@
 ![Plotly](https://img.shields.io/badge/Plotly-7.2-3F4F75?logo=plotly&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.68-FF4B4B?logo=streamlit&logoColor=white)
 
-> *“From raw financial ledgers to explainable real-time risk scoring — powered by accounting reconciliation signals and ensemble ML.”*
+> *“From raw financial ledgers to explainable risk scoring — powered by accounting reconciliation signals and ensemble ML.”*
 
 **An end-to-end transaction fraud detection pipeline and interactive risk telemetry dashboard built with Python, SQLite, Scikit-Learn, Plotly, and Streamlit.** It ingests PaySim-style mobile money transaction logs, runs SQL data-quality and fraud-pattern audits, engineers double-entry ledger discrepancy features, benchmarks unsupervised anomaly detection against a class-weighted Random Forest classifier, and surfaces risk tiers (`Low`, `Medium`, `High`) with human-readable audit reasons.
 
@@ -19,6 +19,7 @@
 - [🖼️ Screenshots](#screenshots)
 - [🏗️ Architecture](#architecture)
 - [🚦 Risk Scoring Lifecycle](#risk-scoring-lifecycle)
+- [🔎 Key Findings](#key-findings)
 - [📊 Model Evaluation](#model-evaluation)
 - [🧰 Technology Stack](#technology-stack)
 - [📁 Project Structure](#project-structure)
@@ -36,8 +37,8 @@
 
 ### 🛡️ Fraud detection & ML pipeline
 
-- Stratified sampling of `200,000` legitimate transactions, along with all fraud records, from the raw ledger CSV into SQLite (`transactions` table).
-- Domain-driven ledger reconciliation features: `origin_error`, `dest_error`, `is_emptied`, cyclic `hour`, `dest_is_merchant`, and one-hot transaction types.
+- Fraud-preserving sampling: all fraud records plus `200,000` randomly sampled legitimate transactions are loaded from the raw ledger CSV into SQLite (`transactions` table).
+- Domain-driven ledger reconciliation features: `origin_error`, `dest_error`, `is_emptied`, hour-of-day, `dest_is_merchant`, and one-hot transaction types.
 - Side-by-side evaluation of an unsupervised **Isolation Forest** baseline against a supervised, class-weighted **Random Forest Classifier**.
 - Batch scoring of the held-out test split (`41,643` transactions), persisted into SQLite (`scored_transactions` table).
 
@@ -103,7 +104,7 @@ The pipeline separates offline data ingestion, SQL auditing, feature engineering
 ```mermaid
 flowchart TB
     raw[("Raw Ledger CSV<br/>data/raw/transactions.csv")]
-    loader["Data Loader and Stratified Sampler<br/>src/data_loader.py"]
+    loader["Data Loader and Sampler<br/>src/data_loader.py"]
     db[("SQLite Database<br/>data/processed/fraudsense.db")]
 
     subgraph sql["SQL Audits and Exploration"]
@@ -185,9 +186,19 @@ Predicted fraud probabilities `p` (between 0 and 1) are bucketed into three oper
 
 | Risk Tier | Probability Range | Operational Meaning |
 |---|---|---|
-| 🟢 **Low** | `p < 0.30` | Normal transaction behavior; cleared without alert. |
-| 🟡 **Medium** | `0.30 ≤ p ≤ 0.70` | Moderate anomaly signals; routed to secondary monitoring. |
+| 🟢 **Low** | `p ≤ 0.30` | Normal transaction behavior; cleared without alert. |
+| 🟡 **Medium** | `0.30 < p ≤ 0.70` | Moderate anomaly signals; routed to secondary monitoring. |
 | 🔴 **High** | `p > 0.70` | Strong fraud indicators; routed to the High-Risk Queue. |
+
+---
+
+<a id="key-findings"></a>
+
+## 🔎 Key Findings
+
+- Fraud occurred only in `TRANSFER` and `CASH_OUT` transactions; `PAYMENT`, `DEBIT` and `CASH_IN` had none in the sampled data.
+- 8,018 of the 8,213 fraud cases (97.6%) fully emptied the sender's account.
+- 57.37% of sampled rows had a sender balance that did not reconcile with the transaction amount.
 
 ---
 
@@ -209,7 +220,7 @@ Evaluated on a stratified held-out test set of **41,643** transactions (166,570 
 | **Actual Legitimate (0)** | 39,999 (True Negatives) | 1 (False Positive) |
 | **Actual Fraud (1)** | 6 (False Negatives) | 1,637 (True Positives) |
 
-> **Note on dataset characteristics:** These metrics reflect the stratified PaySim-style dataset (200,000 sampled non-fraud rows plus all fraud rows), where fraudulent `TRANSFER` and `CASH_OUT` transactions show strong balance-reconciliation signatures (`origin_error`, `is_emptied`). Real-world production traffic requires periodic retraining and threshold calibration.
+> **Note on dataset characteristics:** These metrics come from a sampled PaySim dataset (all fraud rows plus 200,000 random legitimate rows), so fraud is about 3.9% of the data versus roughly 0.13% in the full log, and real-world precision would be lower. Fraudulent `TRANSFER` and `CASH_OUT` transactions also show strong balance-reconciliation signatures (`origin_error`, `is_emptied`), which makes this synthetic data easier than production traffic. Real-world use requires periodic retraining and threshold calibration.
 
 ---
 
@@ -235,15 +246,18 @@ Evaluated on a stratified held-out test set of **41,643** transactions (166,570 
 <details>
 <summary><strong>Technology details</strong></summary>
 
-| Area | Technology | Role |
+| Technology | Area | Role |
 |---|---|---|
-| Core language | Python 3.11+ | Data pipeline, feature engineering, modeling, and UI |
-| Data manipulation | Pandas, NumPy | Tabular transformations, stratified sampling, and threshold metrics |
-| Machine learning | Scikit-Learn, Joblib | Isolation Forest, Random Forest, evaluation, and model serialization |
-| Database & SQL | SQLite 3 | Local analytical storage (`transactions` and `scored_transactions`) |
-| Visualization | Plotly Express, Matplotlib | Interactive telemetry charts and static feature-importance plots |
-| Web interface | Streamlit | Multi-tab risk dashboard with custom CSS theming |
-| Exploration & VCS | Jupyter Notebook, Git, GitHub | Exploratory data analysis and version control |
+| Python 3.11+ | Core language | Data pipeline, feature engineering, modeling, and UI |
+| Scikit-Learn, Joblib | Machine learning | Isolation Forest, Random Forest, evaluation, and model serialization |
+| SQLite 3 | Database & SQL | Local analytical storage (`transactions` and `scored_transactions`) |
+| Pandas | Data manipulation | Tabular transformations, sampling, and threshold metrics |
+| NumPy | Numerical computing | Array operations and numeric feature calculations |
+| Plotly Express, Matplotlib | Visualization | Interactive telemetry charts and static feature-importance plots |
+| Streamlit | Web interface | Multi-tab risk dashboard with custom CSS theming |
+| Jupyter Notebook | Exploration | Exploratory data analysis (`notebooks/01_eda.ipynb`) |
+| Git | Version control | Source control and change history |
+| GitHub | Repository hosting | Public code hosting and project showcase |
 
 </details>
 
@@ -281,7 +295,7 @@ FraudSense/
 │   └── risk_queries.sql                # Fraud rate by type, bucket, and hour queries
 ├── src/
 │   ├── __init__.py
-│   ├── data_loader.py                  # Stratified CSV sampling & SQLite loader
+│   ├── data_loader.py                  # CSV sampling & SQLite loader
 │   ├── explain.py                      # Rule-based transaction audit explanations
 │   ├── features.py                     # Accounting error & behavioral feature builder
 │   ├── risk_scoring.py                 # Probability-to-risk-tier assignment

@@ -20,7 +20,7 @@ from risk_scoring import assign_risk_level  # noqa: E402
 DB_PATH = BASE_DIR / "data" / "processed" / "fraudsense.db"
 MODEL_PATH = BASE_DIR / "models" / "fraud_rf.pkl"
 
-# WattVision Technical Telemetry Palette
+# FraudSense Telemetry Palette
 CYAN_NEON = "#00E5FF"
 ALERT_RED = "#FF453A"
 LIME_GREEN = "#32D74B"
@@ -60,7 +60,7 @@ PLOT_CONFIG = {
     "toImageButtonOptions": {"format": "png", "filename": "fraudsense_chart", "scale": 2},
 }
 
-# Selector that is true when light mode toggle is switched ON (default is WattVision Dark #121212).
+# Selector that is true when light mode toggle is switched ON (default is Dark #121212).
 LIGHT = ':root:has(.st-key-theme_toggle :is(input:checked,input[aria-checked="true"]))'
 
 SCROLL_TOP_JS = """
